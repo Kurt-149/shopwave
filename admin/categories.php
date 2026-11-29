@@ -129,10 +129,10 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Categories Management - SHOPWAVE Admin</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/adminCss.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin-table-scroll.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/adminCss.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin-table-scroll.css">
 </head>
 
 <body>
@@ -397,8 +397,8 @@ try {
                 }
             }
         </script>
-        <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
-        <script src="<?php echo $root; ?>/design/admin/adminJs.js"></script>
+        <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
+        <script src="<?php echo $root; ?>/assets/js/admin/adminJs.js"></script>
     </div>
 </body>
 

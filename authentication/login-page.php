@@ -15,7 +15,7 @@ $csrfToken = generateCsrfToken();
     <title>Login - SHOPWAVE</title>
     
     <!-- Pointing to the new Master CSS file -->
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/auth-style.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/auth-style.css'); ?>">
     
     <meta name="csrf-token" content="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>">
 </head>

@@ -95,8 +95,8 @@ $stats = $statsStmt->fetch();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reviews Management - SHOPWAVE Admin</title>
     <meta name="csrf-token" content="<?php echo $csrfToken; ?>">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
     <style>
         /* Reviews page specific styles */
         .reviews-content {
@@ -776,7 +776,7 @@ $stats = $statsStmt->fetch();
                 });
         }
     </script>
-    <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
 </body>
 
 </html>
