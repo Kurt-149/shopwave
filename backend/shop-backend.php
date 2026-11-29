@@ -17,7 +17,11 @@ $sort = isset($_GET['sort']) && in_array($_GET['sort'], $allowed_sorts) ? $_GET[
 
 if ($min_price < 0) $min_price = 0;
 if ($max_price < 0) $max_price = 0;
-if ($max_price > 0 && $max_price < $min_price) { $temp = $min_price; $min_price = $max_price; $max_price = $temp; }
+if ($max_price > 0 && $max_price < $min_price) { 
+    $temp = $min_price; 
+    $min_price = $max_price; 
+    $max_price = $temp; 
+}
 
 $where_conditions = ["p.status = 'active'"];
 $params = [];
