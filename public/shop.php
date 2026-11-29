@@ -44,46 +44,14 @@ try {
 
 function renderShopCard(array $product, string $root, bool $soldOut): string
 {
-    $id   = (int)$product['id'];
-    $url  = $root . '/public/product-details.php?id=' . $id;
-    $name = htmlspecialchars($product['name']);
-    $cat  = htmlspecialchars($product['category_name'] ?? 'Uncategorized');
-    $price = (float)$product['price'];
-    $disc  = (float)($product['discount_price'] ?? 0);
-    $hasDiscount = $disc > 0 && $disc < $price;
-    $now = $hasDiscount ? $disc : $price;
-    $pct = $hasDiscount ? (int)round(($price - $disc) / $price * 100) : 0;
-    $stock = (int)($product['stock'] ?? 0);
-    $ratingCount = (int)($product['rating_count'] ?? 0);
-    $avg = (float)($product['avg_rating'] ?? 0);
-
-    if ($soldOut) {
-        $stockHtml = '<span class="shop-stock out">Sold Out</span>';
-    } elseif ($stock > 10) {
-        $stockHtml = '<span class="shop-stock in">In Stock (' . $stock . ')</span>';
-    } else {
-        $stockHtml = '<span class="shop-stock low">Low Stock (' . $stock . ')</span>';
-    }
-
-    $ratingHtml = $ratingCount > 0
-        ? '<span class="shop-card-rating rated">★ ' . number_format($avg, 1) . ' (' . $ratingCount . ')</span>'
-        : '<span class="shop-card-rating">No ratings yet</span>';
-
-    $media = !empty($product['image_url'])
-        ? '<img src="' . htmlspecialchars($product['image_url']) . '" alt="' . $name . '" loading="lazy">'
-        : '<div class="shop-placeholder">No image</div>';
-    $save = $pct > 0 ? '<span class="shop-save">Save ' . $pct . '%</span>' : '';
-    $was = $hasDiscount ? '<span class="shop-price-was">P' . number_format($price, 2) . '</span>' : '';
-
-    return '<article class="shop-card' . ($soldOut ? ' is-sold' : '') . '">'
-        . '<a href="' . $url . '" class="shop-card-media">' . $save . $media . '</a>'
-        . '<div class="shop-card-body">'
-        . '<span class="shop-card-cat">' . $cat . '</span>'
-        . '<a href="' . $url . '" class="shop-card-name">' . $name . '</a>'
-        . $ratingHtml
-        . '<div class="shop-card-price"><span class="shop-price-now">P' . number_format($now, 2) . '</span>' . $was . '</div>'
-        . $stockHtml
-        . '</div></article>';
+    if (empty($dt)) return '';
+    $d = (new DateTime())->diff(new DateTime($dt));
+    if ($d->y) return $d->y  . ' year'  . ($d->y  > 1 ? 's' : '') . ' ago';
+    if ($d->m) return $d->m  . ' month' . ($d->m  > 1 ? 's' : '') . ' ago';
+    if ($d->d) return $d->d  . ' day'   . ($d->d  > 1 ? 's' : '') . ' ago';
+    if ($d->h) return $d->h  . ' hour'  . ($d->h  > 1 ? 's' : '') . ' ago';
+    if ($d->i) return $d->i  . ' min'   . ($d->i  > 1 ? 's' : '') . ' ago';
+    return 'Just now';
 }
 ?>
 <!DOCTYPE html>

@@ -25,6 +25,13 @@ $current_page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['
 $search = $_GET['search'] ?? '';
 $category = $_GET['category'] ?? '';
 
+// Sort order from the "Sort by" dropdown. Only these values are allowed.
+$sort = $_GET['sort'] ?? 'newest';
+$allowed_sorts = ['newest', 'price_high', 'price_low', 'name', 'stock_low', 'stock_high'];
+if (!in_array($sort, $allowed_sorts, true)) {
+    $sort = 'newest';
+}
+
 $count_query = "SELECT COUNT(*) FROM products p WHERE 1=1";
 $count_params = [];
 
@@ -65,7 +72,28 @@ try {
         $params[] = $category;
     }
 
-    $query .= " ORDER BY p.created_at DESC LIMIT ? OFFSET ?";
+    switch ($sort) {
+        case 'price_high':
+            $order_by = 'p.price DESC, p.created_at DESC';
+            break;
+        case 'price_low':
+            $order_by = 'p.price ASC, p.created_at DESC';
+            break;
+        case 'name':
+            $order_by = 'p.name ASC';
+            break;
+        case 'stock_low':
+            $order_by = 'p.stock ASC, p.created_at DESC';
+            break;
+        case 'stock_high':
+            $order_by = 'p.stock DESC, p.created_at ASC';
+            break;    
+        default:
+            $order_by = 'p.created_at DESC';
+            break;
+    }
+
+    $query .= " ORDER BY $order_by LIMIT ? OFFSET ?";
     $params[] = $items_per_page;
     $params[] = $offset;
 
@@ -81,11 +109,12 @@ try {
     $total_pages = 1;
 }
 
-function getPaginationUrl($page, $search, $category)
+function getPaginationUrl($page, $search, $category, $sort)
 {
     $params = ['page' => $page];
     if ($search) $params['search'] = $search;
     if ($category) $params['category'] = $category;
+    if ($sort !== 'newest') $params['sort'] = $sort;
     return 'products.php?' . http_build_query($params);
 }
 ?>
@@ -648,6 +677,17 @@ function getPaginationUrl($page, $search, $category)
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
+                                    <div class="filter-group">
+                                        <label class="form-label">Sort by</label>
+                                        <select name="sort" class="form-select">
+                                            <option value="newest" <?php echo $sort === 'newest' ? 'selected' : ''; ?>>Newest first</option>
+                                            <option value="price_high" <?php echo $sort === 'price_high' ? 'selected' : ''; ?>>Price: High to Low</option>
+                                            <option value="price_low" <?php echo $sort === 'price_low' ? 'selected' : ''; ?>>Price: Low to High</option>
+                                            <option value="name" <?php echo $sort === 'name' ? 'selected' : ''; ?>>Name: A-Z</option>
+                                            <option value="stock_low" <?php echo $sort === 'stock_low' ? 'selected' : ''; ?>>Stock: Low to High</option>
+                                            <option value="stock_high" <?php echo $sort === 'stock_high' ? 'selected' : '' ; ?>>Stock: High to Low</option>
+                                        </select>
+                                    </div>
                                     <div class="filter-actions">
                                         <span class="results-count">Items: <?php echo number_format($total_items); ?> products</span>
                                         <button type="submit" class="filter-btn">Filter</button>
@@ -710,7 +750,7 @@ function getPaginationUrl($page, $search, $category)
                                         <span class="pagination-info">Page <?php echo $current_page; ?> of <?php echo $total_pages; ?></span>
 
                                         <?php if ($current_page > 1): ?>
-                                            <a href="<?php echo getPaginationUrl($current_page - 1, $search, $category); ?>" class="pagination-btn">‹ Prev</a>
+                                            <a href="<?php echo getPaginationUrl($current_page - 1, $search, $category, $sort); ?>" class="pagination-btn">‹ Prev</a>
                                         <?php else: ?>
                                             <span class="pagination-btn disabled">‹ Prev</span>
                                         <?php endif; ?>
@@ -726,7 +766,7 @@ function getPaginationUrl($page, $search, $category)
 
                                         if ($start_page > 1):
                                         ?>
-                                            <a href="<?php echo getPaginationUrl(1, $search, $category); ?>" class="pagination-btn">1</a>
+                                            <a href="<?php echo getPaginationUrl(1, $search, $category, $sort); ?>" class="pagination-btn">1</a>
                                             <?php if ($start_page > 2): ?>
                                                 <span class="pagination-btn disabled">...</span>
                                             <?php endif; ?>
@@ -736,7 +776,7 @@ function getPaginationUrl($page, $search, $category)
                                             <?php if ($i === $current_page): ?>
                                                 <span class="pagination-btn active"><?php echo $i; ?></span>
                                             <?php else: ?>
-                                                <a href="<?php echo getPaginationUrl($i, $search, $category); ?>" class="pagination-btn"><?php echo $i; ?></a>
+                                                <a href="<?php echo getPaginationUrl($i, $search, $category, $sort); ?>" class="pagination-btn"><?php echo $i; ?></a>
                                             <?php endif; ?>
                                         <?php endfor; ?>
 
@@ -744,11 +784,11 @@ function getPaginationUrl($page, $search, $category)
                                             <?php if ($end_page < $total_pages - 1): ?>
                                                 <span class="pagination-btn disabled">...</span>
                                             <?php endif; ?>
-                                            <a href="<?php echo getPaginationUrl($total_pages, $search, $category); ?>" class="pagination-btn"><?php echo $total_pages; ?></a>
+                                            <a href="<?php echo getPaginationUrl($total_pages, $search, $category, $sort); ?>" class="pagination-btn"><?php echo $total_pages; ?></a>
                                         <?php endif; ?>
 
                                         <?php if ($current_page < $total_pages): ?>
-                                            <a href="<?php echo getPaginationUrl($current_page + 1, $search, $category); ?>" class="pagination-btn">Next ›</a>
+                                            <a href="<?php echo getPaginationUrl($current_page + 1, $search, $category, $sort); ?>" class="pagination-btn">Next ›</a>
                                         <?php else: ?>
                                             <span class="pagination-btn disabled">Next ›</span>
                                         <?php endif; ?>
