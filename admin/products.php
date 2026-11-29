@@ -619,7 +619,7 @@ function getPaginationUrl($page, $search, $category)
                     <div>
                         <h1 class="page-title">All Products</h1>
                     </div>
-                    <a href="addProducts.php" class="btn btn-primary btn-add-product">+ Add New Product</a>
+                    <a href="add-product.php" class="btn btn-primary btn-add-product">+ Add New Product</a>
                 </header>
                 <div class="admin-content">
                     <div class="admin-content-wrapper">
@@ -667,7 +667,7 @@ function getPaginationUrl($page, $search, $category)
                                         <?php echo $search || $category ? 'Try adjusting your filters' : 'Get started by adding your first product'; ?>
                                     </p>
                                     <?php if (!$search && !$category): ?>
-                                        <a href="addProducts.php" class="btn btn-primary">Add Product</a>
+                                        <a href="add-product.php" class="btn btn-primary">Add Product</a>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -693,7 +693,7 @@ function getPaginationUrl($page, $search, $category)
                                                 Stock: <?php echo $product['stock']; ?> units
                                             </div>
                                             <div class="admin-product-actions">
-                                                <a href="editProducts.php?id=<?php echo $product['id']; ?>" class="admin-btn-edit">Edit</a>
+                                                <a href="edit-product.php?id=<?php echo $product['id']; ?>" class="admin-btn-edit">Edit</a>
                                                 <form method="POST" action="products.php" style="display:inline" onsubmit="return confirm('Delete this product?')">
                                                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
                                                     <input type="hidden" name="delete_id" value="<?php echo (int) $product['id']; ?>">

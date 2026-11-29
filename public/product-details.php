@@ -10,7 +10,7 @@ $isLoggedIn = isLoggedIn();
 $userId = $isLoggedIn ? getCurrentUserId() : 0;
 
 require_once dirname(__DIR__) . '/core/security.php';
-require_once dirname(__DIR__) . '/backend/detailsbackend.php';
+require_once dirname(__DIR__) . '/backend/details-backend.php';
 
 $page = 'product';
 if (!$product) {
