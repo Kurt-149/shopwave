@@ -182,7 +182,7 @@ function categoryImageUrl(string $imageUrl): string
         <div class="page-body">
             <section class="sw-hero">
                 <div class="sw-hero-media">
-                    <img src="./images/hero-images/women-image.jpg" alt="Women's swimwear collection" loading="eager">
+                    <img src="./assets/img/hero/women-image.jpg" alt="Women's swimwear collection" loading="eager">
                 </div>
                 <div class="sw-hero-copy">
                     <p class="sw-eyebrow">New season</p>
@@ -237,9 +237,9 @@ function categoryImageUrl(string $imageUrl): string
             <section class="hm-section">
                 <div class="hm-head"><h2>Shop by occasion</h2></div>
                 <div class="hm-occasions">
-                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./images/hero-images/women-image.jpg');"><span>Beach day</span></a>
-                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./images/hero-images/men-image.jpg');"><span>Resort stay</span></a>
-                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./images/hero-images/kid-image.jpg');"><span>Family outing</span></a>
+                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./assets/img/hero/women-image.jpg');"><span>Beach day</span></a>
+                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./assets/img/hero/men-image.jpg');"><span>Resort stay</span></a>
+                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./assets/img/hero/kid-image.jpg');"><span>Family outing</span></a>
                 </div>
             </section>
 
@@ -370,7 +370,7 @@ function categoryImageUrl(string $imageUrl): string
                         <p>SHOPWAVE was founded in 2025 by beach lovers from Bulacan who believed coastal fashion should be affordable for everyone. We source quality fabrics locally and partner with Filipino artisans.</p>
                         <a href="<?php echo $root; ?>/public/about.php" class="text-link">Read more about us →</a>
                     </div>
-                    <div class="story-visual"><img src="./images/hero-images/men-image.jpg" alt="Coastal beachwear for men" loading="lazy"></div>
+                    <div class="story-visual"><img src="./assets/img/hero/men-image.jpg" alt="Coastal beachwear for men" loading="lazy"></div>
                 </div>
             </section>
 
@@ -378,7 +378,7 @@ function categoryImageUrl(string $imageUrl): string
                 <div class="hm-head"><h2>Style in the wild</h2><a href="<?php echo $root; ?>/public/shop.php" class="hm-link">Shop the look</a></div>
                 <div class="hm-wild">
                     <?php
-                    $wildFallback = ['./images/hero-images/women-image.jpg', './images/hero-images/men-image.jpg', './images/hero-images/kid-image.jpg', './images/categories/1.jpg'];
+                    $wildFallback = ['./assets/img/hero/women-image.jpg', './assets/img/hero/men-image.jpg', './assets/img/hero/kid-image.jpg', './images/categories/1.jpg'];
                     $wildItems = array_slice($featuredProducts, 0, 4);
                     for ($wi = 0; $wi < 4; $wi++):
                         $wp = $wildItems[$wi] ?? null;
