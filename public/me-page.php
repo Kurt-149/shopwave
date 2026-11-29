@@ -114,11 +114,11 @@ $isAdmin    = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
             display: none !important
         }
     </style>
-    <link rel="stylesheet" href="<?php echo asset('design/main-layout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/me-page.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/reviews.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/me-page-v2.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/main-layout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/me-page.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/reviews.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/me-page-v2.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
 </head>
 
 <body>
@@ -492,13 +492,13 @@ $isAdmin    = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
         </div>
     </div>
 
-    <script src="<?php echo asset('design/csrf-fetch.js'); ?>"></script>
-    <script src="<?php echo asset('design/toast.js'); ?>"></script>
-    <script src="<?php echo asset('design/item-count.js'); ?>"></script>
-    <script src="<?php echo asset('design/movement/review.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/csrf-fetch.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/toast.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/item-count.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/pages/review.js'); ?>"></script>
     <script>window.APP_ROOT = '<?php echo $root; ?>';</script>
-    <script src="<?php echo asset('design/notifications.js'); ?>"></script>
-    <script src="<?php echo asset('design/me-page.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/notifications.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/me-page.js'); ?>"></script>
     <form id="changePasswordRequestForm" method="POST" action="../authentication/change-password-request.php" hidden>
         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>">
     </form>

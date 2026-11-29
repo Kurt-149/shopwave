@@ -186,8 +186,8 @@ $initialSizesJs = json_encode(is_string($existingSizes)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Product - SHOPWAVE Admin</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
     <style>
         .form-card {
             background: white;
@@ -681,7 +681,7 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                                 <div class="form-help">Sizes shown on the product page</div>
                             </div>
 
-                                                        <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/variant-stock.css">
+                                                        <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/variant-stock.css">
                             <div class="variant-section-title" id="variantStockTitle" hidden>Stock per colour and size</div>
                             <div class="form-group" id="variantStockBox" hidden>
                                 <div class="form-help">Each colour and size is sold separately. The product total is the sum of these numbers.</div>
@@ -712,12 +712,12 @@ $initialSizesJs = json_encode(is_string($existingSizes)
         window.INITIAL_COLORS = <?php echo $initialColorsJs; ?>;
         window.INITIAL_SIZES = <?php echo $initialSizesJs; ?>;
     </script>
-    <script src="<?php echo $root; ?>/design/admin/product-variants.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/product-variants.js"></script>
     <script>
         window.INITIAL_VARIANT_STOCK = <?php echo json_encode($initialVariantStock); ?>;
     </script>
-    <script src="<?php echo $root; ?>/design/admin/variant-stock.js"></script>
-    <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/variant-stock.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
     <script>
         function openAdminLightbox(src) {
             const lightbox = document.getElementById('adminLightbox');

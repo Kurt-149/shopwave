@@ -64,9 +64,9 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - SHOPWAVE</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
 
 </head>
 
@@ -276,7 +276,7 @@ try {
                 </div>
             </main>
         </div>
-        <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
+        <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
     </div>
 </body>
 

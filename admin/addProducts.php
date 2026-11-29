@@ -175,8 +175,8 @@ $suggestedColors = ['Black', 'White', 'Gray', 'Navy', 'Red', 'Blue', 'Green', 'B
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Product - SHOPWAVE Admin</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
     <style>
         .form-card {
             background: white;
@@ -604,7 +604,7 @@ $suggestedColors = ['Black', 'White', 'Gray', 'Navy', 'Red', 'Blue', 'Green', 'B
                                 <div class="form-help">Sizes shown as selectable options on the product page</div>
                             </div>
 
-                                                        <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/variant-stock.css">
+                                                        <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/variant-stock.css">
                             <div class="variant-section-title" id="variantStockTitle" hidden>Stock per colour and size</div>
                             <div class="form-group" id="variantStockBox" hidden>
                                 <div class="form-help">Each colour and size is sold separately. The product total is the sum of these numbers.</div>
@@ -628,12 +628,12 @@ $suggestedColors = ['Black', 'White', 'Gray', 'Navy', 'Red', 'Blue', 'Green', 'B
         window.INITIAL_COLORS = [];
         window.INITIAL_SIZES = [];
     </script>
-    <script src="<?php echo $root; ?>/design/admin/product-variants.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/product-variants.js"></script>
     <script>
         window.INITIAL_VARIANT_STOCK = <?php echo json_encode($initialVariantStock); ?>;
     </script>
-    <script src="<?php echo $root; ?>/design/admin/variant-stock.js"></script>
-    <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/variant-stock.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
     <script>
         document.getElementById('image-input')?.addEventListener('change', function(e) {
             const file = e.target.files[0];

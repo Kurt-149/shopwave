@@ -157,8 +157,8 @@ function categoryImageUrl(string $imageUrl): string
     <title>SHOPWAVE - Your Premier Online Shopping Destination</title>
     <meta name="description" content="Shop the latest fashion trends at SHOPWAVE. Stylish, comfortable, and affordable beachwear with free shipping on orders over ₱1,000!">
     <meta name="keywords" content="fashion, beachwear, clothing, online shopping, Philippines">
-    <link rel="stylesheet" href="<?php echo asset('design/main-layout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/main-layout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
 </head>
 
 <body>
@@ -640,10 +640,10 @@ function categoryImageUrl(string $imageUrl): string
             });
         });
     </script>
-    <script src="<?php echo asset('design/notifications.js'); ?>"></script>
-    <script src="<?php echo asset('design/toast.js'); ?>"></script>
-    <script src="<?php echo asset('design/move.js'); ?>"></script>
-    <script src="<?php echo asset('design/item-count.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/notifications.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/toast.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/move.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/item-count.js'); ?>"></script>
     <script>
         const mobileSearchToggle = document.querySelector('.mobile-search-toggle');
         const mobileSearchBar = document.getElementById('mobileSearchBar');

@@ -83,9 +83,9 @@ $nonce = htmlspecialchars($_SESSION['csp_nonce'] ?? '', ENT_QUOTES);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Change Password - SHOPWAVE</title>
-    <link rel="stylesheet" href="<?php echo asset('design/main-layout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/loginPage.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/main-layout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/loginPage.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
 </head>
 <body>
     <div class="login-wrapper">

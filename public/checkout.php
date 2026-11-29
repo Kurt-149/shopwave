@@ -87,10 +87,10 @@ function timeAgo(string $dt): string
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - SHOPWAVE</title>
-    <link rel="stylesheet" href="<?php echo asset('design/main-layout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/shop-breadcrumbs.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/checkout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/main-layout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/shop-breadcrumbs.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/checkout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
 </head>
 
 <body>
@@ -415,12 +415,12 @@ function timeAgo(string $dt): string
 
         </div>
     </div>
-    <script src="<?php echo asset('design/csrf-fetch.js'); ?>"></script>
-    <script src="<?php echo asset('design/toast.js'); ?>"></script>
-    <script src="<?php echo asset('design/item-count.js'); ?>"></script>
-    <script src="<?php echo asset('design/checkout.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/csrf-fetch.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/toast.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/item-count.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/checkout.js'); ?>"></script>
     <script>window.APP_ROOT = '<?php echo $root; ?>';</script>
-    <script src="<?php echo asset('design/notifications.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/notifications.js'); ?>"></script>
     <style>
         @keyframes spin {
             from {

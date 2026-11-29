@@ -14,7 +14,7 @@ $csrfToken = generateCsrfToken();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Up - SHOPWAVE</title>
     
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/auth-style.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/auth-style.css'); ?>">
     
     <meta name="csrf-token" content="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES); ?>">
     <script>

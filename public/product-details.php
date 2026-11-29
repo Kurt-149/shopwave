@@ -64,9 +64,9 @@ function timeAgo(string $dt): string
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($product['name']); ?> - SHOPWAVE</title>
     <meta name="csrf-token" content="<?php echo $csrfToken; ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/main-layout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/product-details.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css')?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/main-layout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/product-details.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css')?>">
 </head>
 
 <body>
@@ -625,14 +625,14 @@ function timeAgo(string $dt): string
     <script>
         window.APP_ROOT = '<?php echo $root; ?>';
     </script>
-    <script src="<?php echo asset('design/notifications.js'); ?>"></script>
-    <script src="<?php echo asset('design/toast.js'); ?>"></script>
-    <script src="<?php echo asset('design/item-count.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/notifications.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/toast.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/item-count.js'); ?>"></script>
     <script>
         window.VARIANT_STOCK = <?php echo json_encode($product['variant_stock'] ?? null); ?>;
     </script>
-    <script src="<?php echo asset('design/movement/product-details.js'); ?>"></script>
-    <script src="<?php echo asset('design/movement/review.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/pages/product-details.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/pages/review.js'); ?>"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const searchToggle = document.querySelector('.mobile-search-toggle');
