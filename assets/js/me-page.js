@@ -59,6 +59,7 @@ function loadSectionData(sectionName) {
 function loadOrders(status, page) {
     page = page || 1;
     const map = {
+        
         pending: 'toShipOrders',
         shipped: 'toReceiveOrders',
         delivered: 'completedOrders',
@@ -160,7 +161,12 @@ function createOrderCard(order) {
                 <div class="order-actions">
                     ${order.status === 'pending'
                         ? `<button class="btn-cancel-order" onclick="cancelOrder(${parseInt(order.id, 10)}, '${escapeHtml(orderNumber)}')">Cancel order</button>`
-                        : ''}
+                        : ''
+                    }
+                    ${order.status === 'shipped' || order.status === 'delivered'
+                        ? `<button class="btn-review" onclick="viewOrderDetails('${escapeHtml(orderNumber)}')">View Items</button>`
+                        : ''
+                    }
                     <button class="btn-review" onclick="viewOrderDetails('${escapeHtml(orderNumber)}')">View Details</button>
                 </div>
             </div>
@@ -174,7 +180,8 @@ let pendingCancel = null;
 function cancelOrder(orderId, orderNumber) {
     pendingCancel = { orderId, orderNumber };
     document.getElementById('cancelDialogText').textContent =
-        `Order #${orderNumber} will be cancelled. You cannot undo this.`;
+        `Order #${orderNumber} will be cancelled. 
+        You cannot undo this.`;
     const confirmBtn = document.getElementById('cancelDialogConfirm');
     confirmBtn.disabled = false;
     confirmBtn.textContent = 'Yes, cancel order';

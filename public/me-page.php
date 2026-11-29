@@ -319,13 +319,13 @@ $isAdmin    = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
 
                     <section id="section-to-ship" class="content-section">
                         <h1 class="section-title">To Ship</h1>
-                <nav class="order-tabs" aria-label="Filter orders by status">
-                    <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
-                    <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
-                    <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
-                    <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
-                    <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
-                </nav>
+                        <nav class="order-tabs" aria-label="Filter orders by status">
+                            <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
+                            <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
+                            <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
+                            <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
+                            <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
+                        </nav>
                         <div class="orders-list" id="toShipOrders">
                             <div class="loading">Loading orders...</div>
                         </div>
@@ -333,13 +333,13 @@ $isAdmin    = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
 
                     <section id="section-to-receive" class="content-section">
                         <h1 class="section-title">To Receive</h1>
-                <nav class="order-tabs" aria-label="Filter orders by status">
-                    <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
-                    <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
-                    <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
-                    <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
-                    <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
-                </nav>
+                        <nav class="order-tabs" aria-label="Filter orders by status">
+                            <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
+                            <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
+                            <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
+                            <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
+                            <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
+                        </nav>
                         <div class="orders-list" id="toReceiveOrders">
                             <div class="loading">Loading orders...</div>
                         </div>
@@ -347,13 +347,13 @@ $isAdmin    = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
 
                     <section id="section-completed" class="content-section">
                         <h1 class="section-title">Completed Orders</h1>
-                <nav class="order-tabs" aria-label="Filter orders by status">
-                    <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
-                    <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
-                    <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
-                    <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
-                    <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
-                </nav>
+                        <nav class="order-tabs" aria-label="Filter orders by status">
+                            <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
+                            <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
+                            <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
+                            <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
+                            <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
+                        </nav>
                         <div class="orders-list" id="completedOrders">
                             <div class="loading">Loading orders...</div>
                         </div>
@@ -361,14 +361,14 @@ $isAdmin    = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
 
                     <section id="section-cancelled" class="content-section">
                         <h1 class="section-title">Cancelled Orders</h1>
-                <nav class="order-tabs" aria-label="Filter orders by status">
-                    <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
-                    <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
-                    <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
-                    <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
-                    <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
-                </nav>
-                        <div class="orders-list" id="cancelledOrders">
+                        <nav class="order-tabs" aria-label="Filter orders by status">
+                            <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
+                            <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
+                            <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
+                            <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
+                            <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
+                        </nav>
+                                <div class="orders-list" id="cancelledOrders">
                             <div class="loading">Loading orders...</div>
                         </div>
                     </section>
@@ -382,13 +382,13 @@ $isAdmin    = isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
 
                     <section id="section-orders" class="content-section">
                         <h1 class="section-title">Order History</h1>
-                <nav class="order-tabs" aria-label="Filter orders by status">
-                    <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
-                    <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
-                    <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
-                    <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
-                    <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
-                </nav>
+                        <nav class="order-tabs" aria-label="Filter orders by status">
+                            <a href="#orders" class="order-tab" onclick="showSection('orders'); return false;">All</a>
+                            <a href="#to-ship" class="order-tab" onclick="showSection('to-ship'); return false;">To Ship</a>
+                            <a href="#to-receive" class="order-tab" onclick="showSection('to-receive'); return false;">To Receive</a>
+                            <a href="#completed" class="order-tab" onclick="showSection('completed'); return false;">Completed</a>
+                            <a href="#cancelled" class="order-tab" onclick="showSection('cancelled'); return false;">Cancelled</a>
+                        </nav>
                         <div class="orders-list" id="allOrders">
                             <div class="loading">Loading orders...</div>
                         </div>

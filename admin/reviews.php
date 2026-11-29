@@ -74,7 +74,7 @@ $sql = "SELECT
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $reviews = $stmt->fetchAll();
-
+// /is_edited
 // Get statistics
 $statsStmt = $pdo->query("
     SELECT 
