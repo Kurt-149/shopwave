@@ -42,7 +42,7 @@ try {
 }
 
 
-function renderShopCard(array $product, string $root, bool $soldOut): string
+function renderShopCard(array $product, string $root): string
 {
     $id   = (int)$product['id'];
     $url  = $root . '/public/product-details.php?id=' . $id;
@@ -53,17 +53,8 @@ function renderShopCard(array $product, string $root, bool $soldOut): string
     $hasDiscount = $disc > 0 && $disc < $price;
     $now = $hasDiscount ? $disc : $price;
     $pct = $hasDiscount ? (int)round(($price - $disc) / $price * 100) : 0;
-    $stock = (int)($product['stock'] ?? 0);
     $ratingCount = (int)($product['rating_count'] ?? 0);
     $avg = (float)($product['avg_rating'] ?? 0);
-
-    if ($soldOut) {
-        $stockHtml = '<span class="shop-stock out">Sold Out</span>';
-    } elseif ($stock > 10) {
-        $stockHtml = '<span class="shop-stock in">In Stock (' . $stock . ')</span>';
-    } else {
-        $stockHtml = '<span class="shop-stock low">Low Stock (' . $stock . ')</span>';
-    }
 
     $ratingHtml = $ratingCount > 0
         ? '<span class="shop-card-rating rated">★ ' . number_format($avg, 1) . ' (' . $ratingCount . ')</span>'
@@ -75,14 +66,13 @@ function renderShopCard(array $product, string $root, bool $soldOut): string
     $save = $pct > 0 ? '<span class="shop-save">Save ' . $pct . '%</span>' : '';
     $was = $hasDiscount ? '<span class="shop-price-was">P' . number_format($price, 2) . '</span>' : '';
 
-    return '<article class="shop-card' . ($soldOut ? ' is-sold' : '') . '">'
+    return '<article class="shop-card' . '">'
         . '<a href="' . $url . '" class="shop-card-media">' . $save . $media . '</a>'
         . '<div class="shop-card-body">'
         . '<span class="shop-card-cat">' . $cat . '</span>'
         . '<a href="' . $url . '" class="shop-card-name">' . $name . '</a>'
         . $ratingHtml
         . '<div class="shop-card-price"><span class="shop-price-now">P' . number_format($now, 2) . '</span>' . $was . '</div>'
-        . $stockHtml
         . '</div></article>';
 }
 ?>
