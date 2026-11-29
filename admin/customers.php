@@ -102,11 +102,11 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customers - SHOPWAVE Admin</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/adminCss.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin-table-scroll.css">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/adminCss.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin-table-scroll.css">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
     <style>
         .customers-table { font-size: 0.8rem; }
         .customers-table th { padding: 0.5rem 0.6rem; white-space: nowrap; }
@@ -330,8 +330,8 @@ try {
                 </div>
             </main>
         </div>
-        <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
-        <script src="<?php echo $root; ?>/design/admin/adminJs.js"></script>
+        <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
+        <script src="<?php echo $root; ?>/assets/js/admin/adminJs.js"></script>
     </div>
 </body>
 

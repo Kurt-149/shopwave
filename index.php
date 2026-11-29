@@ -100,17 +100,6 @@ try {
     error_log("Notification error: " . $e->getMessage());
 }
 
-function timeAgo(string $dt): string
-{
-    if (empty($dt)) return '';
-    $d = (new DateTime())->diff(new DateTime($dt));
-    if ($d->y) return $d->y  . ' year'  . ($d->y  > 1 ? 's' : '') . ' ago';
-    if ($d->m) return $d->m  . ' month' . ($d->m  > 1 ? 's' : '') . ' ago';
-    if ($d->d) return $d->d  . ' day'   . ($d->d  > 1 ? 's' : '') . ' ago';
-    if ($d->h) return $d->h  . ' hour'  . ($d->h  > 1 ? 's' : '') . ' ago';
-    if ($d->i) return $d->i  . ' min'   . ($d->i  > 1 ? 's' : '') . ' ago';
-    return 'Just now';
-}
 
 // Simple, direct image URL builder — no helpers, no sanitizers
 function categoryImageUrl(string $imageUrl): string
@@ -157,8 +146,8 @@ function categoryImageUrl(string $imageUrl): string
     <title>SHOPWAVE - Your Premier Online Shopping Destination</title>
     <meta name="description" content="Shop the latest fashion trends at SHOPWAVE. Stylish, comfortable, and affordable beachwear with free shipping on orders over ₱1,000!">
     <meta name="keywords" content="fashion, beachwear, clothing, online shopping, Philippines">
-    <link rel="stylesheet" href="<?php echo asset('design/main-layout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/main-layout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
 </head>
 
 <body>
@@ -182,7 +171,7 @@ function categoryImageUrl(string $imageUrl): string
         <div class="page-body">
             <section class="sw-hero">
                 <div class="sw-hero-media">
-                    <img src="./images/hero-images/women-image.jpg" alt="Women's swimwear collection" loading="eager">
+                    <img src="./assets/img/hero/women-image.jpg" alt="Women's swimwear collection" loading="eager">
                 </div>
                 <div class="sw-hero-copy">
                     <p class="sw-eyebrow">New season</p>
@@ -237,9 +226,9 @@ function categoryImageUrl(string $imageUrl): string
             <section class="hm-section">
                 <div class="hm-head"><h2>Shop by occasion</h2></div>
                 <div class="hm-occasions">
-                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./images/hero-images/women-image.jpg');"><span>Beach day</span></a>
-                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./images/hero-images/men-image.jpg');"><span>Resort stay</span></a>
-                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./images/hero-images/kid-image.jpg');"><span>Family outing</span></a>
+                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./assets/img/hero/women-image.jpg');"><span>Beach day</span></a>
+                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./assets/img/hero/men-image.jpg');"><span>Resort stay</span></a>
+                    <a href="<?php echo $root; ?>/public/shop.php" class="hm-occasion" style="background-image:url('./assets/img/hero/kid-image.jpg');"><span>Family outing</span></a>
                 </div>
             </section>
 
@@ -370,7 +359,7 @@ function categoryImageUrl(string $imageUrl): string
                         <p>SHOPWAVE was founded in 2025 by beach lovers from Bulacan who believed coastal fashion should be affordable for everyone. We source quality fabrics locally and partner with Filipino artisans.</p>
                         <a href="<?php echo $root; ?>/public/about.php" class="text-link">Read more about us →</a>
                     </div>
-                    <div class="story-visual"><img src="./images/hero-images/men-image.jpg" alt="Coastal beachwear for men" loading="lazy"></div>
+                    <div class="story-visual"><img src="./assets/img/hero/men-image.jpg" alt="Coastal beachwear for men" loading="lazy"></div>
                 </div>
             </section>
 
@@ -378,7 +367,7 @@ function categoryImageUrl(string $imageUrl): string
                 <div class="hm-head"><h2>Style in the wild</h2><a href="<?php echo $root; ?>/public/shop.php" class="hm-link">Shop the look</a></div>
                 <div class="hm-wild">
                     <?php
-                    $wildFallback = ['./images/hero-images/women-image.jpg', './images/hero-images/men-image.jpg', './images/hero-images/kid-image.jpg', './images/categories/1.jpg'];
+                    $wildFallback = ['./assets/img/hero/women-image.jpg', './assets/img/hero/men-image.jpg', './assets/img/hero/kid-image.jpg', './images/categories/1.jpg'];
                     $wildItems = array_slice($featuredProducts, 0, 4);
                     for ($wi = 0; $wi < 4; $wi++):
                         $wp = $wildItems[$wi] ?? null;
@@ -640,10 +629,10 @@ function categoryImageUrl(string $imageUrl): string
             });
         });
     </script>
-    <script src="<?php echo asset('design/notifications.js'); ?>"></script>
-    <script src="<?php echo asset('design/toast.js'); ?>"></script>
-    <script src="<?php echo asset('design/move.js'); ?>"></script>
-    <script src="<?php echo asset('design/item-count.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/notifications.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/toast.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/move.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/item-count.js'); ?>"></script>
     <script>
         const mobileSearchToggle = document.querySelector('.mobile-search-toggle');
         const mobileSearchBar = document.getElementById('mobileSearchBar');

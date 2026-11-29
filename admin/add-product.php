@@ -3,98 +3,91 @@ require_once dirname(__DIR__) . '/core/init.php';
 require_once dirname(__DIR__) . '/core/session-handler.php';
 require_once dirname(__DIR__) . '/core/config.php';
 $root = BASE_URL;
+$initialVariantStockRaw = $_POST['variant_stock'] ?? '[]';
+$initialVariantStock = json_decode($initialVariantStockRaw, true) ?: [];
 require_once dirname(__DIR__) . '/authentication/database.php';
 require_once dirname(__DIR__) . '/core/security.php';
 require_once dirname(__DIR__) . '/core/variant-stock.php';
 requireCsrfPost();
+require_once dirname(__DIR__) . '/core/slug-helper.php';
 requireAdmin();
 
 $pdo = getPdo();
 $errors = [];
 
-$product_id = $_GET['id'] ?? null;
-if (!$product_id || !is_numeric($product_id)) {
-    header('Location: products.php');
-    exit;
-}
-
-try {
-    $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ?");
-    $stmt->execute([$product_id]);
-    $product = $stmt->fetch();
-    if (!$product) {
-        header('Location: products.php');
-        exit;
-    }
-    $vStmt = $pdo->prepare("SELECT type, value, image_url, display_order FROM product_variants WHERE product_id = ? ORDER BY type, display_order ASC");
-    $vStmt->execute([$product_id]);
-    $allVariants = $vStmt->fetchAll();
-    $existingColors = array_values(array_filter($allVariants, fn($v) => $v['type'] === 'color'));
-    $existingSizes  = implode(',', array_column(array_filter($allVariants, fn($v) => $v['type'] === 'size'), 'value'));
-    $existingVariantStock = vsLoadCombos($pdo, (int) $product_id);
-} catch (PDOException $e) {
-    die("Database error");
-}
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name           = trim($_POST['name'] ?? '');
-    $description    = trim($_POST['description'] ?? '');
-    $price          = $_POST['price'] ?? '';
+    $name = trim($_POST['name'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $price = $_POST['price'] ?? '';
     $discount_price = trim($_POST['discount_price'] ?? '');
-    $category_id    = $_POST['category_id'] ?? '';
-    $subcategory    = trim($_POST['subcategory'] ?? '');
-    $brand          = trim($_POST['brand'] ?? '');
-    $stock          = $_POST['stock'] ?? '';
-    $status         = $_POST['status'] ?? 'active';
-    $sizes_raw      = trim($_POST['sizes'] ?? '');
-    $colors_json    = $_POST['colors_data'] ?? '[]';
-    $colors_data    = json_decode($colors_json, true) ?: [];
+    $category_id = $_POST['category_id'] ?? '';
+    $subcategory = trim($_POST['subcategory'] ?? '');
+    $brand = trim($_POST['brand'] ?? '');
+    $stock = $_POST['stock'] ?? '';
+    $image_url_input = trim($_POST['image_url_input'] ?? '');
+    $sizes_raw = trim($_POST['sizes'] ?? '');
+    $colors_json = $_POST['colors_data'] ?? '[]';
+    $colors_data = json_decode($colors_json, true) ?: [];
     $colorNames = array_values(array_filter(array_map(fn($c) => is_array($c) ? trim($c['name'] ?? '') : '', $colors_data)));
     $sizeNames  = array_values(array_filter(array_map('trim', explode(',', $sizes_raw))));
     $combos = vsBuildCombos($colorNames, $sizeNames);
     $variantStockRows = [];
 
-    if (empty($name))                         $errors[] = "Product name is required";
-    if (empty($price) || !is_numeric($price)) $errors[] = "Valid price is required";
+    if (empty($name)) $errors[] = "Product name is required";
+    if (empty($price) || !is_numeric($price) || $price <= 0) $errors[] = "Valid price is required";
     if ($combos) {
         $variantStock = vsReadSubmittedStock($combos, $_POST['variant_stock'] ?? '[]');
         if ($variantStock['error'] !== null) $errors[] = $variantStock['error'];
         else { $variantStockRows = $variantStock['rows']; $stock = $variantStock['total']; }
-    } elseif (empty($stock) || !is_numeric($stock)) {
+    } elseif (empty($stock) || !is_numeric($stock) || $stock < 0) {
         $errors[] = "Valid stock quantity is required";
     }
-    if (empty($category_id))                  $errors[] = "Category is required";
+    if (empty($category_id)) $errors[] = "Category is required";
     if (!empty($discount_price) && (!is_numeric($discount_price) || floatval($discount_price) >= floatval($price)))
         $errors[] = "Discount price must be less than regular price";
 
-    $image_url  = $product['image_url'] ?: null;
+    $image_url = null;
     $upload_dir = __DIR__ . '/../images/products/';
     if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
 
-    if (isset($_FILES['image']) && $_FILES['image']['error'] === 0) {
+    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
         $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
-        if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-            $fname = uniqid() . '.' . $ext;
-            if (move_uploaded_file($_FILES['image']['tmp_name'], $upload_dir . $fname)) {
-                if ($image_url && strpos($image_url, '/images/products/') === 0 && file_exists(__DIR__ . '/' . $image_url))
-                    unlink(__DIR__ . '/' . $image_url);
-                $image_url = '/images/products/' . $fname;
+        if (in_array($ext, $allowed)) {
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['image']['tmp_name']);
+            $allowed_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (in_array($mime, $allowed_mime)) {
+                $new_filename = uniqid() . '.' . $ext;
+                if (move_uploaded_file($_FILES['image']['tmp_name'], $upload_dir . $new_filename)) {
+                    $image_url = '/images/products/' . $new_filename;
+                } else {
+                    $errors[] = "Failed to upload image";
+                }
             } else {
-                $errors[] = "Failed to upload image";
+                $errors[] = "Invalid image type";
             }
         } else {
             $errors[] = "Invalid image format";
+        }
+    } elseif (!empty($image_url_input)) {
+        if (filter_var($image_url_input, FILTER_VALIDATE_URL)) {
+            $image_url = $image_url_input;
+        } else {
+            $errors[] = "Invalid image URL format";
         }
     }
 
     foreach ($colors_data as $i => &$colorEntry) {
         $fileKey = 'color_image_' . $i;
-        if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === 0) {
+        if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
             $ext = strtolower(pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION));
             if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-                $fname = uniqid('color_') . '.' . $ext;
-                if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $upload_dir . $fname)) {
-                    $colorEntry['image_url'] = '/images/products/' . $fname;
+                $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES[$fileKey]['tmp_name']);
+                if (in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])) {
+                    $fname = uniqid('color_') . '.' . $ext;
+                    if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $upload_dir . $fname)) {
+                        $colorEntry['image_url'] = '/images/products/' . $fname;
+                    }
                 }
             }
         }
@@ -106,55 +99,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $pdo->beginTransaction();
             $dp = !empty($discount_price) ? floatval($discount_price) : null;
-            $pdo->prepare("UPDATE products SET name=?, description=?, price=?, discount_price=?, category_id=?, subcategory=?, brand=?, stock=?, image_url=?, status=?, updated_at=NOW() WHERE id=?")
-                ->execute([$name, $description, $price, $dp, $category_id, $subcategory, $brand, $stock, $image_url, $status, $product_id]);
-            $pdo->prepare("DELETE FROM product_variants WHERE product_id = ?")->execute([$product_id]);
+            $stmt = $pdo->prepare("INSERT INTO products (name, description, price, discount_price, category_id, subcategory, brand, stock, image_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+            $stmt->execute([$name, $description, $price, $dp, $category_id, $subcategory, $brand, $stock, $image_url]);
+            $newProductId = $pdo->lastInsertId();
+            $categorySlug = '';
+            if (!empty($category_id)) {
+                $catStmt = $pdo->prepare("SELECT name FROM categories WHERE id = ?");
+                $catStmt->execute([$category_id]);
+                $cat = $catStmt->fetch();
+                if ($cat) $categorySlug = generateCategorySlug($cat['name']);
+            }
+            $slug = generateProductSlug($name, $newProductId, $categorySlug);
+            $pdo->prepare("UPDATE products SET slug = ? WHERE id = ?")->execute([$slug, $newProductId]);
             $variantStmt = $pdo->prepare("INSERT INTO product_variants (product_id, type, value, image_url, display_order) VALUES (?,?,?,?,?)");
             foreach ($colors_data as $i => $colorEntry) {
                 if (!empty($colorEntry['name'])) {
-                    $variantStmt->execute([$product_id, 'color', $colorEntry['name'], $colorEntry['image_url'] ?? null, $i]);
+                    $variantStmt->execute([$newProductId, 'color', $colorEntry['name'], $colorEntry['image_url'] ?? null, $i]);
                 }
             }
             if (!empty($sizes_raw)) {
                 foreach (array_filter(array_map('trim', explode(',', $sizes_raw))) as $i => $s) {
-                    $pdo->prepare("INSERT INTO product_variants (product_id, type, value, display_order) VALUES (?,?,?,?)")->execute([$product_id, 'size', $s, $i]);
+                    $pdo->prepare("INSERT INTO product_variants (product_id, type, value, display_order) VALUES (?,?,?,?)")->execute([$newProductId, 'size', $s, $i]);
                 }
             }
-            vsSaveCombos($pdo, (int) $product_id, $variantStockRows);
+            vsSaveCombos($pdo, (int) $newProductId, $variantStockRows);
             $pdo->commit();
-            $_SESSION['success'] = "Product updated successfully!";
+            $_SESSION['success'] = "Product added successfully!";
             header('Location: products.php');
             exit;
         } catch (PDOException $e) {
             $pdo->rollBack();
             $errors[] = "Database error: " . $e->getMessage();
+            error_log("Add product error: " . $e->getMessage());
         }
     }
-
-    $existingColors = $colors_data;
-    $existingSizes  = $sizes_raw;
-    $existingVariantStock = json_decode($_POST['variant_stock'] ?? '[]', true) ?: [];
 }
-
-$initialVariantStock = is_array($existingVariantStock) ? array_values($existingVariantStock) : [];
-$initialVariantStockRaw = json_encode($initialVariantStock);
 
 try {
     $categories = $pdo->query("SELECT * FROM categories ORDER BY name")->fetchAll();
 } catch (PDOException $e) {
     $categories = [];
+    error_log("Category fetch error: " . $e->getMessage());
 }
 
-$suggestedSizes  = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'Free Size'];
+$suggestedSizes = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'Free Size'];
 $suggestedColors = ['Black', 'White', 'Gray', 'Navy', 'Red', 'Blue', 'Green', 'Brown', 'Beige', 'Pink', 'Yellow', 'Orange', 'Purple'];
-
-$initialColorsJs = json_encode(array_values(array_map(fn($c) => [
-    'name'      => is_array($c) ? ($c['name'] ?? $c['value'] ?? '') : ($c['value'] ?? ''),
-    'image_url' => is_array($c) ? ($c['image_url'] ?? '') : ($c['image_url'] ?? ''),
-], $existingColors)));
-$initialSizesJs = json_encode(is_string($existingSizes)
-    ? array_filter(array_map('trim', explode(',', $existingSizes)))
-    : $existingSizes);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -185,9 +174,9 @@ $initialSizesJs = json_encode(is_string($existingSizes)
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Product - SHOPWAVE Admin</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
+    <title>Add Product - SHOPWAVE Admin</title>
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
     <style>
         .form-card {
             background: white;
@@ -250,40 +239,6 @@ $initialSizesJs = json_encode(is_string($existingSizes)
         }
         .form-help { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
         .form-actions { display: flex; gap: 1rem; margin-top: 2rem; }
-        .current-image-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 1rem;
-        }
-        .current-image-thumb {
-            width: 180px;
-            height: 180px;
-            border-radius: 0.5rem;
-            overflow: hidden;
-            border: 2px solid var(--border);
-            position: relative;
-            background: #f8fafc;
-        }
-        .current-image-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .current-image-view-btn {
-            position: absolute;
-            bottom: 8px; right: 8px;
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 0.4rem 0.75rem;
-            background: rgba(0,0,0,0.7); color: white;
-            border: none; border-radius: 999px;
-            font-size: 0.7rem; font-weight: 600;
-            cursor: pointer; backdrop-filter: blur(4px); transition: all 0.15s;
-        }
-        .current-image-view-btn:hover { background: rgba(0,0,0,0.9); transform: translateY(-1px); }
-        .current-image-placeholder {
-            width: 180px; height: 180px;
-            border-radius: 0.5rem;
-            border: 2px dashed var(--border);
-            display: flex; align-items: center; justify-content: center;
-            color: var(--muted); font-size: 0.9rem; background: #f8fafc;
-        }
         .image-upload {
             display: block;
             border: 2px dashed var(--border);
@@ -380,28 +335,6 @@ $initialSizesJs = json_encode(is_string($existingSizes)
             border-radius: 50%; transition: all 0.15s;
         }
         .variant-tag button:hover { background: rgba(239,68,68,0.1); color: #ef4444; }
-        .admin-image-lightbox {
-            display: none;
-            position: fixed; inset: 0;
-            background: rgba(0,0,0,0.9);
-            z-index: 9999;
-            align-items: center; justify-content: center;
-        }
-        .admin-image-lightbox.open { display: flex; }
-        .admin-image-lightbox img {
-            max-width: 90vw; max-height: 90vh;
-            object-fit: contain; border-radius: 0.5rem;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-        }
-        .admin-lightbox-close {
-            position: absolute; top: 20px; right: 20px;
-            width: 40px; height: 40px; border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.3);
-            background: rgba(0,0,0,0.5); color: white;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            backdrop-filter: blur(4px); transition: all 0.15s;
-        }
-        .admin-lightbox-close:hover { background: #ef4444; border-color: #ef4444; }
         .btn {
             padding: 0.75rem 1.5rem; border-radius: 0.5rem;
             font-weight: 600; font-size: 0.95rem; cursor: pointer;
@@ -424,6 +357,12 @@ $initialSizesJs = json_encode(is_string($existingSizes)
         .back-btn:hover { background: #dbeafe; }
         .alert { padding: 1rem 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.95rem; }
         .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .url-preview-wrapper { margin-top: 1rem; text-align: center; }
+        .url-preview-wrapper img {
+            max-width: 200px; max-height: 200px;
+            border-radius: 0.5rem; border: 2px solid var(--border);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
         @media (max-width: 768px) {
             .form-card { padding: 1.5rem; }
             .form-actions { flex-direction: row; }
@@ -520,7 +459,7 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                             <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor"><path d="M400-80 0-480l400-400 71 71-329 329 329 329-71 71Z"/></svg>
                             Back
                         </a>
-                        <h1 style="font-size:1.1rem;margin:0;">Edit Product</h1>
+                        <h1 style="font-size:1.1rem;margin:0;">Add New Product</h1>
                     </div>
                 </header>
 
@@ -543,58 +482,39 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                             <div class="variant-section-title">Product Info</div>
 
                             <div class="form-group">
-                                <label class="form-label">Current Image</label>
-                                <div class="current-image-wrapper">
-                                    <?php if ($product['image_url']): ?>
-                                        <div class="current-image-thumb">
-                                            <img src="<?php echo htmlspecialchars($product['image_url']); ?>"
-                                                alt="<?php echo htmlspecialchars($product['name']); ?>">
-                                            <button type="button" class="current-image-view-btn"
-                                                onclick="openAdminLightbox('<?php echo htmlspecialchars($product['image_url'], ENT_QUOTES); ?>')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" height="14px" viewBox="0 -960 960 960" width="14px" fill="currentColor"><path d="M120-120v-270h80v150l504-504H554v-80h270v270h-80v-150L240-200h150v80H120Z"/></svg>
-                                                View
-                                            </button>
-                                        </div>
-                                    <?php else: ?>
-                                        <div class="current-image-placeholder">No image uploaded</div>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
                                 <label class="form-label required">Product Name</label>
-                                <input type="text" name="name" class="form-input"
-                                    value="<?php echo htmlspecialchars($product['name']); ?>" required>
+                                <input type="text" name="name" class="form-input" placeholder="Enter product name"
+                                    value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>" required maxlength="255">
                             </div>
 
                             <div class="form-group">
                                 <label class="form-label">Description</label>
-                                <textarea name="description" class="form-textarea"><?php echo htmlspecialchars($product['description'] ?? ''); ?></textarea>
+                                <textarea name="description" class="form-textarea" placeholder="Enter product description" maxlength="5000"><?php echo htmlspecialchars($_POST['description'] ?? ''); ?></textarea>
                             </div>
 
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label class="form-label required">Price (P)</label>
-                                    <input type="number" name="price" class="form-input" step="0.01" min="0"
-                                        value="<?php echo htmlspecialchars($product['price']); ?>" required>
+                                    <input type="number" name="price" class="form-input" placeholder="0.00" step="0.01" min="0"
+                                        value="<?php echo htmlspecialchars($_POST['price'] ?? ''); ?>" required>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Discount Price (P) <span class="form-help">(optional)</span></label>
-                                    <input type="number" name="discount_price" class="form-input" step="0.01" min="0"
-                                        value="<?php echo htmlspecialchars($product['discount_price'] ?? ''); ?>">
+                                    <input type="number" name="discount_price" class="form-input" placeholder="0.00" step="0.01" min="0"
+                                        value="<?php echo htmlspecialchars($_POST['discount_price'] ?? ''); ?>">
                                 </div>
                             </div>
 
                             <div class="form-grid">
                                 <div class="form-group" id="singleStockGroup">
                                     <label class="form-label required">Stock Quantity</label>
-                                    <input type="number" name="stock" class="form-input" min="0"
-                                        value="<?php echo htmlspecialchars($product['stock']); ?>" required>
+                                    <input type="number" name="stock" class="form-input" placeholder="0" min="0"
+                                        value="<?php echo htmlspecialchars($_POST['stock'] ?? ''); ?>" required>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Brand</label>
-                                    <input type="text" name="brand" class="form-input"
-                                        value="<?php echo htmlspecialchars($product['brand'] ?? ''); ?>">
+                                    <input type="text" name="brand" class="form-input" placeholder="Enter brand name" maxlength="100"
+                                        value="<?php echo htmlspecialchars($_POST['brand'] ?? ''); ?>">
                                 </div>
                             </div>
 
@@ -605,7 +525,7 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                                         <option value="">Select Category</option>
                                         <?php foreach ($categories as $cat): ?>
                                             <option value="<?php echo $cat['id']; ?>"
-                                                <?php echo $product['category_id'] == $cat['id'] ? 'selected' : ''; ?>>
+                                                <?php echo ($_POST['category_id'] ?? '') == $cat['id'] ? 'selected' : ''; ?>>
                                                 <?php echo htmlspecialchars($cat['name']); ?>
                                             </option>
                                         <?php endforeach; ?>
@@ -613,36 +533,39 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Subcategory</label>
-                                    <input type="text" name="subcategory" class="form-input"
-                                        value="<?php echo htmlspecialchars($product['subcategory'] ?? ''); ?>">
+                                    <input type="text" name="subcategory" class="form-input" placeholder="e.g., Tops, Hats" maxlength="100"
+                                        value="<?php echo htmlspecialchars($_POST['subcategory'] ?? ''); ?>">
                                 </div>
                             </div>
 
-                            <div class="form-group" style="max-width:300px;">
-                                <label class="form-label">Status</label>
-                                <select name="status" class="form-select">
-                                    <option value="active" <?php echo $product['status'] == 'active'       ? 'selected' : ''; ?>>Active</option>
-                                    <option value="inactive" <?php echo $product['status'] == 'inactive'     ? 'selected' : ''; ?>>Inactive</option>
-                                    <option value="out_of_stock" <?php echo $product['status'] == 'out_of_stock' ? 'selected' : ''; ?>>Out of Stock</option>
-                                </select>
-                            </div>
-
-                            <div class="variant-section-title">Update Main Image</div>
-                            <div class="form-help" style="margin-bottom:1rem;">Leave empty to keep current image.</div>
+                            <div class="variant-section-title">Main Product Image</div>
+                            <div class="form-help" style="margin-bottom:1rem;">This is the default image shown before any color is selected.</div>
 
                             <div class="form-group">
                                 <label class="image-upload" for="image-input">
                                     <div style="font-size:2rem;margin-bottom:0.5rem;">📷</div>
-                                    <div style="font-weight:600;">Click to upload new image</div>
+                                    <div style="font-weight:600;">Click to upload main image</div>
+                                    <div class="form-help">JPG, PNG, GIF or WEBP (Max 5MB)</div>
                                     <input type="file" id="image-input" name="image" accept="image/*">
                                 </label>
                                 <div class="image-preview" id="filePreview">
-                                    <img id="filePreviewImg" src="" alt="New Image Preview">
+                                    <img id="filePreviewImg" src="" alt="Preview">
+                                </div>
+                                <div style="display:flex;align-items:center;gap:1rem;margin:var(--space-sm) 0;">
+                                    <div style="flex:1;height:1px;background:var(--border);"></div>
+                                    <span style="color:var(--muted);font-size:var(--fs-sm);font-weight:600;">OR</span>
+                                    <div style="flex:1;height:1px;background:var(--border);"></div>
+                                </div>
+                                <input type="url" name="image_url_input" id="image-url-input" class="form-input"
+                                    placeholder="https://example.com/image.jpg"
+                                    value="<?php echo htmlspecialchars($_POST['image_url_input'] ?? ''); ?>">
+                                <div class="url-preview-wrapper" id="urlPreview" style="display:none;">
+                                    <img id="urlPreviewImg" src="" alt="URL Preview">
                                 </div>
                             </div>
 
                             <div class="variant-section-title">Color Variants</div>
-                            <div class="form-help" style="margin-bottom:1rem;">Each color has its own image. Clicking a color on the product page switches to that image.</div>
+                            <div class="form-help" style="margin-bottom:1rem;">Each color can have its own product image. Clicking a color on the product page will switch to that image.</div>
 
                             <div class="form-group">
                                 <div class="color-variant-list" id="colorVariantList"></div>
@@ -677,11 +600,11 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                                         <?php endforeach; ?>
                                     </div>
                                 </div>
-                                <input type="hidden" name="sizes" id="sizesHidden" value="<?php echo htmlspecialchars(is_string($existingSizes) ? $existingSizes : implode(',', array_column(array_filter($allVariants ?? [], fn($v) => $v['type'] === 'size'), 'value'))); ?>">
-                                <div class="form-help">Sizes shown on the product page</div>
+                                <input type="hidden" name="sizes" id="sizesHidden" value="">
+                                <div class="form-help">Sizes shown as selectable options on the product page</div>
                             </div>
 
-                                                        <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/variant-stock.css">
+                                                        <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/variant-stock.css">
                             <div class="variant-section-title" id="variantStockTitle" hidden>Stock per colour and size</div>
                             <div class="form-group" id="variantStockBox" hidden>
                                 <div class="form-help">Each colour and size is sold separately. The product total is the sum of these numbers.</div>
@@ -691,7 +614,7 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                             <input type="hidden" name="variant_stock" id="variantStockData" value="<?php echo htmlspecialchars($initialVariantStockRaw, ENT_QUOTES); ?>">
 
 <div class="form-actions">
-                                <button type="submit" class="btn btn-primary">Update Product</button>
+                                <button type="submit" class="btn btn-primary">Add Product</button>
                                 <a href="products.php" class="btn btn-secondary">Cancel</a>
                             </div>
                         </form>
@@ -701,37 +624,17 @@ $initialSizesJs = json_encode(is_string($existingSizes)
         </div>
     </div>
 
-    <div class="admin-image-lightbox" id="adminLightbox" onclick="closeAdminLightbox()">
-        <button class="admin-lightbox-close" onclick="closeAdminLightbox()" type="button">
-            <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" width="22px" fill="currentColor"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
-        </button>
-        <img src="" alt="Full product image" id="adminLightboxImg" onclick="event.stopPropagation()">
-    </div>
-
     <script>
-        window.INITIAL_COLORS = <?php echo $initialColorsJs; ?>;
-        window.INITIAL_SIZES = <?php echo $initialSizesJs; ?>;
+        window.INITIAL_COLORS = [];
+        window.INITIAL_SIZES = [];
     </script>
-    <script src="<?php echo $root; ?>/design/admin/product-variants.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/product-variants.js"></script>
     <script>
         window.INITIAL_VARIANT_STOCK = <?php echo json_encode($initialVariantStock); ?>;
     </script>
-    <script src="<?php echo $root; ?>/design/admin/variant-stock.js"></script>
-    <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/variant-stock.js"></script>
+    <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
     <script>
-        function openAdminLightbox(src) {
-            const lightbox = document.getElementById('adminLightbox');
-            document.getElementById('adminLightboxImg').src = src;
-            lightbox.classList.add('open');
-            document.body.style.overflow = 'hidden';
-        }
-        function closeAdminLightbox() {
-            document.getElementById('adminLightbox').classList.remove('open');
-            document.body.style.overflow = '';
-        }
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeAdminLightbox();
-        });
         document.getElementById('image-input')?.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -741,6 +644,19 @@ $initialSizesJs = json_encode(is_string($existingSizes)
                     document.getElementById('filePreview').style.display = 'block';
                 };
                 reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('image-url-input')?.addEventListener('input', function(e) {
+            const url = e.target.value.trim();
+            const previewWrapper = document.getElementById('urlPreview');
+            const previewImg = document.getElementById('urlPreviewImg');
+            if (url && (url.match(/\.(jpeg|jpg|gif|png|webp)($|\?)/i) || url.startsWith('http'))) {
+                previewImg.src = url;
+                previewWrapper.style.display = 'block';
+                previewImg.onerror = function() { previewWrapper.style.display = 'none'; };
+            } else {
+                previewWrapper.style.display = 'none';
             }
         });
     </script>

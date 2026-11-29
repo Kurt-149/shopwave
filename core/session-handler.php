@@ -160,7 +160,6 @@ if (isset($_SESSION['LAST_ACTIVITY']) && (time() - $_SESSION['LAST_ACTIVITY'] > 
         $publicPages  = [
             'index.php', 'shop.php', 'product-details.php',
             'login-page.php', 'sign-up.php', 'forgot-password.php',
-            'reset-password.php',
         ];
         if (!in_array($currentFile, $publicPages)) {
             header('Location: /authentication/login-page.php?error=' . urlencode('Session expired. Please login again.'));

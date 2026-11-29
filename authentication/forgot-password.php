@@ -19,7 +19,7 @@ $csrfToken = generateCsrfToken();
     <title>Forgot Password - SHOPWAVE</title>
     
     <!-- Link to the Master CSS File -->
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/auth-style.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/auth-style.css'); ?>">
     
     <style>
         /* Custom styles specifically for the reset steps */

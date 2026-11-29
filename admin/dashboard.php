@@ -64,9 +64,9 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - SHOPWAVE</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
 
 </head>
 
@@ -201,7 +201,7 @@ try {
                             <h2 class="section-title">Quick Actions</h2>
                         </div>
                         <div class="quick-actions">
-                            <a href="addProducts.php" class="action-card">
+                            <a href="add-product.php" class="action-card">
                                 <div class="action-icon"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f">
                                         <path d="M440-280h80v-160h160v-80H520v-160h-80v160H280v80h160v160ZM200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm0-560v560-560Z" />
                                     </svg></div>
@@ -276,7 +276,7 @@ try {
                 </div>
             </main>
         </div>
-        <script src="<?php echo $root; ?>/design/admin/admin.js"></script>
+        <script src="<?php echo $root; ?>/assets/js/admin/admin.js"></script>
     </div>
 </body>
 
