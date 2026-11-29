@@ -10,7 +10,7 @@ $isLoggedIn = isLoggedIn();
 $userId = $isLoggedIn ? getCurrentUserId() : 0;
 
 require_once dirname(__DIR__) . '/core/security.php';
-require_once dirname(__DIR__) . '/backend/detailsbackend.php';
+require_once dirname(__DIR__) . '/backend/details-backend.php';
 
 $page = 'product';
 if (!$product) {
@@ -44,17 +44,6 @@ try {
     $dropdownNotifs = [];
     $notifIcons = [];
 }
-function timeAgo(string $dt): string
-{
-    if (empty($dt)) return '';
-    $d = (new DateTime())->diff(new DateTime($dt));
-    if ($d->y) return $d->y  . ' year'  . ($d->y  > 1 ? 's' : '') . ' ago';
-    if ($d->m) return $d->m  . ' month' . ($d->m  > 1 ? 's' : '') . ' ago';
-    if ($d->d) return $d->d  . ' day'   . ($d->d  > 1 ? 's' : '') . ' ago';
-    if ($d->h) return $d->h  . ' hour'  . ($d->h  > 1 ? 's' : '') . ' ago';
-    if ($d->i) return $d->i  . ' min'   . ($d->i  > 1 ? 's' : '') . ' ago';
-    return 'Just now';
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -64,9 +53,9 @@ function timeAgo(string $dt): string
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($product['name']); ?> - SHOPWAVE</title>
     <meta name="csrf-token" content="<?php echo $csrfToken; ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/main-layout.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/web-design/product-details.css'); ?>">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css')?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/main-layout.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/pages/product-details.css'); ?>">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css')?>">
 </head>
 
 <body>
@@ -164,7 +153,7 @@ function timeAgo(string $dt): string
                             <h1 class="product-title"><?php echo htmlspecialchars($product['name']); ?></h1>
                             <?php if (!empty($product['discount_price']) && $product['discount_price'] < $product['price']): ?>
                                 <span class="sale-badge">
-                                    <img src="<?php echo $root; ?>/image/tag.png" alt=""> SALE
+                                    <img src="<?php echo $root; ?>/assets/img/tag.png" alt=""> SALE
                                 </span>
                             <?php endif; ?>
                         </div>
@@ -513,14 +502,14 @@ function timeAgo(string $dt): string
                                     <span>Was this helpful?</span>
                                     <?php if (isLoggedIn()): ?>
                                         <button class="vote-helpful" data-review-id="<?php echo $review['id']; ?>">
-                                            <img src="<?php echo $root; ?>/image/thumb-up.png" alt="thumb up"> Yes <span class="vote-count">(<?php echo $review['helpful_count'] ?? 0; ?>)</span>
+                                            <img src="<?php echo $root; ?>/assets/img/thumb-up.png" alt="thumb up"> Yes <span class="vote-count">(<?php echo $review['helpful_count'] ?? 0; ?>)</span>
                                         </button>
                                         <button class="vote-not-helpful" data-review-id="<?php echo $review['id']; ?>">
-                                            <img src="<?php echo $root; ?>/image/dislike.png" alt=""> No
+                                            <img src="<?php echo $root; ?>/assets/img/dislike.png" alt=""> No
                                         </button>
                                     <?php else: ?>
                                         <span>
-                                            <img src="<?php echo $root; ?>/image/thumb-up.png" alt="thumb up"> Yes (<?php echo $review['helpful_count'] ?? 0; ?>)
+                                            <img src="<?php echo $root; ?>/assets/img/thumb-up.png" alt="thumb up"> Yes (<?php echo $review['helpful_count'] ?? 0; ?>)
                                         </span>
                                     <?php endif; ?>
                                 </div>
@@ -535,20 +524,20 @@ function timeAgo(string $dt): string
                                     <div class="review-actions">
                                         <?php if ($isOwnReview && !$isAdmin): ?>
                                             <button class="review-action-btn edit-btn" onclick="editReview(<?php echo $review['id']; ?>)">
-                                                <img src="<?php echo $root; ?>/image/comment.png" alt="edit"> Edit
+                                                <img src="<?php echo $root; ?>/assets/img/comment.png" alt="edit"> Edit
                                             </button>
                                             <button class="review-action-btn delete-btn" onclick="deleteReview(<?php echo $review['id']; ?>)">
-                                                <img src="<?php echo $root; ?>/image/delete.png" alt="delete"> Delete
+                                                <img src="<?php echo $root; ?>/assets/img/delete.png" alt="delete"> Delete
                                             </button>
                                         <?php endif; ?>
                                         <?php if ($isAdmin): ?>
                                             <?php if (!$hasReply): ?>
                                                 <button class="review-action-btn reply-btn" onclick="replyToReview(<?php echo $review['id']; ?>)">
-                                                    <img src="<?php echo $root; ?>/image/reply.png" alt="reply"> Reply as Store Owner
+                                                    <img src="<?php echo $root; ?>/assets/img/reply.png" alt="reply"> Reply as Store Owner
                                                 </button>
                                             <?php endif; ?>
                                             <button class="review-action-btn delete-btn" onclick="adminDeleteReview(<?php echo $review['id']; ?>)">
-                                                <img src="<?php echo $root; ?>/image/delete.png" alt="delete"> Remove Review
+                                                <img src="<?php echo $root; ?>/assets/img/delete.png" alt="delete"> Remove Review
                                             </button>
                                         <?php endif; ?>
                                     </div>
@@ -625,14 +614,14 @@ function timeAgo(string $dt): string
     <script>
         window.APP_ROOT = '<?php echo $root; ?>';
     </script>
-    <script src="<?php echo asset('design/notifications.js'); ?>"></script>
-    <script src="<?php echo asset('design/toast.js'); ?>"></script>
-    <script src="<?php echo asset('design/item-count.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/notifications.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/toast.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/item-count.js'); ?>"></script>
     <script>
         window.VARIANT_STOCK = <?php echo json_encode($product['variant_stock'] ?? null); ?>;
     </script>
-    <script src="<?php echo asset('design/movement/product-details.js'); ?>"></script>
-    <script src="<?php echo asset('design/movement/review.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/pages/product-details.js'); ?>"></script>
+    <script src="<?php echo asset('assets/js/pages/review.js'); ?>"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const searchToggle = document.querySelector('.mobile-search-toggle');

@@ -91,8 +91,8 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings - SHOPWAVE Admin</title>
-    <link rel="stylesheet" href="../design/main-layout.css">
-    <link rel="stylesheet" href="../design/admin/admin.css">
+    <link rel="stylesheet" href="../assets/css/main-layout.css">
+    <link rel="stylesheet" href="../assets/css/admin/admin.css">
     <style>
         .settings-container {
             max-width: 1200px;
@@ -408,7 +408,7 @@ try {
                 </div>
             </main>
         </div>
-        <script src="../design/admin/admin.js"></script>
+        <script src="../assets/js/admin/admin.js"></script>
     </div>
 </body>
 

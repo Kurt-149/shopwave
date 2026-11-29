@@ -1,10 +1,4 @@
-/* =====================================================================
-   SHOPWAVE main stylesheet (cleaned)
-   1 Tokens · 2 Base · 3 Header · 4 Hero & trust · 5 Products & sections
-   6 Homepage · 7 Story, FAQ, reviews, newsletter · 8 Footer · 9 Responsive
-   ===================================================================== */
 
-/* ---------- 1. Tokens ---------- */
 :root {
     --primary: #3b82f6;
     --primary-dark: #2563eb;

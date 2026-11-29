@@ -180,6 +180,36 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+// 3498 -> "₱3,498.00" (same format PHP's number_format() gives on page load)
+function formatPeso(n) {
+    return '₱' + (Number(n) || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// Reads the unit price from the item's price text.
+// Strips EVERYTHING except digits and the dot, so "₱1,349.80" -> 1349.8
+// (the old regex /[P,]/ only removed the letter "P", not the "₱" sign -> NaN -> 0)
+function getUnitPrice(cartItem) {
+    const el = cartItem.querySelector('.item-price');
+    if (!el) return 0;
+    return parseFloat(el.textContent.replace(/[^0-9.]/g, '')) || 0;
+}
+
+// Keeps the "Subtotal (N items)" label in the Order Summary in sync
+function refreshItemsLabel() {
+    const label = document.getElementById('summary-items');
+    if (!label) return;
+    let total = 0;
+    document.querySelectorAll('.cart-item .qty-input').forEach(input => {
+        total += parseInt(input.value, 10) || 0;
+    });
+    label.textContent = total;
+}
+
 // ─── Toggle mobile more menu ────────────────────────────────────────────────
 function toggleMobileMore() {
     const wrap = document.getElementById('mphMoreWrap');
@@ -269,9 +299,19 @@ function updateQuantity(cartId, newQuantity, maxStock) {
         return;
     }
 
-    const cartItem = document.querySelector(`[data-cart-id="${cartId}"]`);
+    // Target the .cart-item itself (not the buttons/options that also carry data-cart-id)
+    const cartItem = document.querySelector(`.cart-item[data-cart-id="${cartId}"]`);
     if (!cartItem) return;
+
+    // Ignore extra clicks while a request for this item is still running
+    if (cartItem.dataset.busy === '1') return;
+    cartItem.dataset.busy = '1';
     cartItem.style.opacity = '0.5';
+
+    const finish = () => {
+        cartItem.style.opacity = '1';
+        delete cartItem.dataset.busy;
+    };
 
     fetch('../backend/update-cart.php', {
         method: 'POST',
@@ -284,11 +324,11 @@ function updateQuantity(cartId, newQuantity, maxStock) {
             const qtyInput = cartItem.querySelector('.qty-input');
             if (qtyInput) qtyInput.value = newQuantity;
 
-            const price = parseFloat(cartItem.querySelector('.item-price')?.textContent.replace(/[P,]/g, '')) || 0;
+            // Line subtotal = unit price x new quantity
             const itemSubtotal = cartItem.querySelector('.subtotal-amount');
-            if (itemSubtotal) itemSubtotal.textContent = '₱' + (price * newQuantity).toFixed(2);
+            if (itemSubtotal) itemSubtotal.textContent = formatPeso(getUnitPrice(cartItem) * newQuantity);
 
-            // Update data-qty on the two qty buttons
+            // Update data-qty on the two qty buttons (minus, plus)
             const btns = cartItem.querySelectorAll('[data-action="update-qty"]');
             if (btns.length >= 2) {
                 btns[0].dataset.qty = newQuantity - 1;
@@ -296,15 +336,16 @@ function updateQuantity(cartId, newQuantity, maxStock) {
             }
 
             updateCartTotals(data);
-            cartItem.style.opacity = '1';
+            refreshItemsLabel();
+            finish();
         } else {
             alert(data.message || 'Failed to update cart');
-            cartItem.style.opacity = '1';
+            finish();
         }
     })
     .catch(() => {
         alert('An error occurred while updating your cart. Please try again.');
-        cartItem.style.opacity = '1';
+        finish();
     });
 }
 
@@ -312,7 +353,7 @@ function updateQuantity(cartId, newQuantity, maxStock) {
 function removeFromCart(cartId) {
     if (!confirm('Are you sure you want to remove this item from your cart?')) return;
 
-    const cartItem = document.querySelector(`[data-cart-id="${cartId}"]`);
+    const cartItem = document.querySelector(`.cart-item[data-cart-id="${cartId}"]`);
     if (!cartItem) return;
     cartItem.style.opacity = '0.5';
 
@@ -400,49 +441,66 @@ function closeCartLightbox() {
     document.body.style.overflow = '';
 }
 
+// ─── Free-shipping promo (shows/hides, and is created if it wasn't on the page) ──
+function updateShippingPromo(subtotal, shipping) {
+    let promo = document.querySelector('.shipping-promo');
+    const needsPromo = shipping > 0 && subtotal < 1000;
+
+    if (!needsPromo) {
+        if (promo) promo.style.display = 'none';
+        return;
+    }
+
+    if (!promo) {
+        // Page loaded with free shipping, so no promo element exists yet: create it
+        const items = document.querySelectorAll('.cart-item');
+        const lastItem = items[items.length - 1];
+        if (!lastItem) return;
+        promo = document.createElement('div');
+        promo.className = 'shipping-promo';
+        lastItem.after(promo);
+    }
+
+    promo.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" fill="#fb923c">
+            <path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>
+        </svg>
+        Add ${formatPeso(1000 - subtotal)} more for FREE shipping!`;
+    promo.style.display = 'flex';
+}
+
 // ─── Update totals after fetch ───────────────────────────────────────────────
 function updateCartTotals(data) {
     const subtotalEl = document.getElementById('summary-subtotal');
     if (subtotalEl && data.subtotal !== undefined)
-        subtotalEl.textContent = '₱' + parseFloat(data.subtotal).toFixed(2);
+        subtotalEl.textContent = formatPeso(data.subtotal);
 
     const shippingEl = document.getElementById('summary-shipping');
     if (shippingEl && data.shipping !== undefined) {
-        if (data.shipping === 0) {
+        if (Number(data.shipping) === 0) {
             shippingEl.textContent = 'FREE';
             shippingEl.classList.add('free-shipping');
         } else {
-            shippingEl.textContent = '₱' + parseFloat(data.shipping).toFixed(2);
+            shippingEl.textContent = formatPeso(data.shipping);
             shippingEl.classList.remove('free-shipping');
         }
     }
 
-    const promoMsg = document.querySelector('.shipping-promo');
-    if (promoMsg) {
-        if (data.shipping > 0 && data.subtotal < 1000) {
-            const remaining = (1000 - data.subtotal).toFixed(2);
-            promoMsg.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" fill="#fb923c">
-                    <path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/>
-                </svg>
-                Add ₱${remaining} more for FREE shipping!`;
-            promoMsg.style.display = 'flex';
-        } else {
-            promoMsg.style.display = 'none';
-        }
+    if (data.subtotal !== undefined && data.shipping !== undefined) {
+        updateShippingPromo(Number(data.subtotal), Number(data.shipping));
     }
 
     const taxEl = document.getElementById('summary-tax');
     if (taxEl && data.tax !== undefined)
-        taxEl.textContent = '₱' + parseFloat(data.tax).toFixed(2);
+        taxEl.textContent = formatPeso(data.tax);
 
     const totalEl = document.getElementById('summary-total-amount');
     if (totalEl && data.total !== undefined)
-        totalEl.textContent = '₱' + parseFloat(data.total).toFixed(2);
+        totalEl.textContent = formatPeso(data.total);
 
     const stickyTotal = document.getElementById('sticky-total');
     if (stickyTotal && data.total !== undefined)
-        stickyTotal.textContent = '₱' + parseFloat(data.total).toFixed(2);
+        stickyTotal.textContent = formatPeso(data.total);
 
     if (data.cart_count !== undefined) updateCartBadge(data.cart_count);
 }

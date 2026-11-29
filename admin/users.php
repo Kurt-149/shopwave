@@ -32,11 +32,11 @@ $users = $pdo->query("SELECT id, username, email FROM users ORDER BY id ASC LIMI
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Users - SHOPWAVE Admin</title>
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/main-layout.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/adminCss.css">
-    <link rel="stylesheet" href="<?php echo $root; ?>/design/admin/admin-table-scroll.css">
-    <link rel="stylesheet" href="<?php echo asset('design/shopwave-theme.css'); ?>">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/main-layout.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/adminCss.css">
+    <link rel="stylesheet" href="<?php echo $root; ?>/assets/css/admin/admin-table-scroll.css">
+    <link rel="stylesheet" href="<?php echo asset('assets/css/shopwave-theme.css'); ?>">
     <style>
         .users-table { font-size: 0.85rem; width: 100%; }
         .users-table th,
