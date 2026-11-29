@@ -164,7 +164,7 @@ function timeAgo(string $dt): string
                             <h1 class="product-title"><?php echo htmlspecialchars($product['name']); ?></h1>
                             <?php if (!empty($product['discount_price']) && $product['discount_price'] < $product['price']): ?>
                                 <span class="sale-badge">
-                                    <img src="<?php echo $root; ?>/image/tag.png" alt=""> SALE
+                                    <img src="<?php echo $root; ?>/assets/img/tag.png" alt=""> SALE
                                 </span>
                             <?php endif; ?>
                         </div>
@@ -513,14 +513,14 @@ function timeAgo(string $dt): string
                                     <span>Was this helpful?</span>
                                     <?php if (isLoggedIn()): ?>
                                         <button class="vote-helpful" data-review-id="<?php echo $review['id']; ?>">
-                                            <img src="<?php echo $root; ?>/image/thumb-up.png" alt="thumb up"> Yes <span class="vote-count">(<?php echo $review['helpful_count'] ?? 0; ?>)</span>
+                                            <img src="<?php echo $root; ?>/assets/img/thumb-up.png" alt="thumb up"> Yes <span class="vote-count">(<?php echo $review['helpful_count'] ?? 0; ?>)</span>
                                         </button>
                                         <button class="vote-not-helpful" data-review-id="<?php echo $review['id']; ?>">
-                                            <img src="<?php echo $root; ?>/image/dislike.png" alt=""> No
+                                            <img src="<?php echo $root; ?>/assets/img/dislike.png" alt=""> No
                                         </button>
                                     <?php else: ?>
                                         <span>
-                                            <img src="<?php echo $root; ?>/image/thumb-up.png" alt="thumb up"> Yes (<?php echo $review['helpful_count'] ?? 0; ?>)
+                                            <img src="<?php echo $root; ?>/assets/img/thumb-up.png" alt="thumb up"> Yes (<?php echo $review['helpful_count'] ?? 0; ?>)
                                         </span>
                                     <?php endif; ?>
                                 </div>
@@ -535,20 +535,20 @@ function timeAgo(string $dt): string
                                     <div class="review-actions">
                                         <?php if ($isOwnReview && !$isAdmin): ?>
                                             <button class="review-action-btn edit-btn" onclick="editReview(<?php echo $review['id']; ?>)">
-                                                <img src="<?php echo $root; ?>/image/comment.png" alt="edit"> Edit
+                                                <img src="<?php echo $root; ?>/assets/img/comment.png" alt="edit"> Edit
                                             </button>
                                             <button class="review-action-btn delete-btn" onclick="deleteReview(<?php echo $review['id']; ?>)">
-                                                <img src="<?php echo $root; ?>/image/delete.png" alt="delete"> Delete
+                                                <img src="<?php echo $root; ?>/assets/img/delete.png" alt="delete"> Delete
                                             </button>
                                         <?php endif; ?>
                                         <?php if ($isAdmin): ?>
                                             <?php if (!$hasReply): ?>
                                                 <button class="review-action-btn reply-btn" onclick="replyToReview(<?php echo $review['id']; ?>)">
-                                                    <img src="<?php echo $root; ?>/image/reply.png" alt="reply"> Reply as Store Owner
+                                                    <img src="<?php echo $root; ?>/assets/img/reply.png" alt="reply"> Reply as Store Owner
                                                 </button>
                                             <?php endif; ?>
                                             <button class="review-action-btn delete-btn" onclick="adminDeleteReview(<?php echo $review['id']; ?>)">
-                                                <img src="<?php echo $root; ?>/image/delete.png" alt="delete"> Remove Review
+                                                <img src="<?php echo $root; ?>/assets/img/delete.png" alt="delete"> Remove Review
                                             </button>
                                         <?php endif; ?>
                                     </div>
