@@ -10,7 +10,7 @@ $root = BASE_URL;
 $isLoggedIn = isLoggedIn();
 $userId = $isLoggedIn ? getCurrentUserId() : 0;
 
-require_once dirname(__DIR__) . '/backend/shopbackend.php';
+require_once dirname(__DIR__) . '/backend/shop-backend.php';
 $page = 'shop';
 $hasActiveFilters = !empty($search) || !empty($category) || !empty($min_price) || !empty($max_price);
 try {
