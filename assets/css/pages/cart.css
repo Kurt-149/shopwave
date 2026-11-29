@@ -1,7 +1,7 @@
 :root {
     --fs-xs: 0.75rem;
     --fs-sm: 0.875rem;
-    --fs-md: 0.1rem;
+    --fs-md: 1rem;
     --fs-lg: 1.125rem;
     --fs-xl: 1.25rem;
     --fs-2xl: 1.5rem;
@@ -1320,5 +1320,144 @@
 
     .subtotal-amount {
         font-size: 15px;
+    }
+}
+
+/* ===== Variant rows: v7 (desktop + phone) ===== */
+/* ===== Cart v7: colour and size rows ===== */
+
+/* Stack the two rows on desktop */
+.cart-item .item-variants {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 6px;
+    width: auto;
+}
+
+/* One row = label + box. Both share one font size and one label width. */
+.cart-variant-wrap {
+    --label-w: 52px;
+    --row-gap: 10px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--row-gap);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    color: var(--text);
+}
+.cart-variant-wrap > span:first-child {
+    flex: 0 0 var(--label-w);
+    font-size: inherit;
+    color: var(--muted);
+}
+
+/* The box. font: inherit makes the button match the label. */
+.cart-variant-trigger {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 150px;
+    height: 36px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+.cart-variant-trigger > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The dropdown. Its left edge lines up with the box. */
+.cart-variant-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: calc(var(--label-w) + var(--row-gap));
+    z-index: 400;
+    box-sizing: border-box;
+    width: 150px;
+    min-width: 0;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+.cart-variant-wrap.open .cart-variant-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+.cart-variant-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 10px;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+.cart-variant-option:hover {
+    background: #f1f5f9;
+}
+.cart-variant-option.selected {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(59,130,246,0.08);
+}
+
+/* Phones: stack Color and Size so the boxes fit inside the card.
+   A single row did not fit at 375px wide (the Size box ran out of the card). */
+@media (max-width: 480px) {
+    .cart-item .item-variants {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .cart-variant-wrap {
+        --label-w: 38px;
+        --row-gap: 6px;
+        font-size: 0.75rem;
+    }
+    .cart-variant-trigger {
+        width: 120px;
+        min-width: 0;
+        max-width: 120px;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 6px;
+    }
+    .cart-variant-dropdown {
+        width: 120px;
+        min-width: 0;
+    }
+    .cart-variant-option {
+        font-size: 0.75rem;
+        padding: 6px 8px;
     }
 }

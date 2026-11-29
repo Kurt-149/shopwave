@@ -385,7 +385,7 @@ try {
                             <h2>Order Summary</h2>
                             <div class="summary-details">
                                 <div class="summary-row">
-                                    <span>Subtotal (<?php echo $totalItems; ?> items)</span>
+                                    <span>Subtotal (<span id="summary-items"><?php echo $totalItems; ?></span> items)</span>
                                     <span id="summary-subtotal">₱<?php echo number_format($subtotal, 2); ?></span>
                                 </div>
                                 <div class="summary-row">
