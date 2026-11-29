@@ -217,7 +217,7 @@ try {
                                             <div class="item-variants">
                                                 <?php if (!empty($availableColors)): ?>
                                                     <div class="cart-variant-wrap" id="colorWrap-<?php echo $item['cart_id']; ?>">
-                                                        Color:
+                                                        <span>Color:</span>
                                                         <button class="cart-variant-trigger" type="button" data-action="toggle-variant">
                                                             <span class="color-label"><?php echo htmlspecialchars($item['selected_color'] ?? 'Select color'); ?></span>
                                                             <span class="trigger-arrow">▾</span>
@@ -237,7 +237,7 @@ try {
                                                 <?php endif; ?>
                                                 <?php if (!empty($availableSizes)): ?>
                                                     <div class="cart-variant-wrap" id="sizeWrap-<?php echo $item['cart_id']; ?>">
-                                                        Size:
+                                                        <span>Size:</span>
                                                         <button class="cart-variant-trigger" type="button" data-action="toggle-variant">
                                                             <span class="size-label"><?php echo htmlspecialchars($item['selected_size'] ?? 'Select size'); ?></span>
                                                             <span class="trigger-arrow">▾</span>
@@ -307,7 +307,7 @@ try {
                                             <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor">
                                                 <path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-146 0-266-81.5T40-500q54-137 174-218.5T480-800q146 0 266 81.5T920-500q-54 137-174 218.5T480-200Z" />
                                             </svg>
-                                            View product
+                                            View
                                         </a>
                                         <button class="item-remove" type="button" title="Remove item"
                                             data-action="remove"
